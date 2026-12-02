@@ -240,3 +240,17 @@ class TestVirtualOffice(fixtures.ApiTestCase):
         self.assertEqual(self.request('/admin/ticket/102/update',method='POST',user_id=20,
                                       fields={'status':'Testing','assigned_tech_id':11})[0],403)
         self.assertEqual(self.ticket(102)['status'],'In Repair')
+
+    def test_3d_is_not_loaded_in_staff_or_customer_office(self):
+        for path, uid in [('/admin/board', 99), ('/customer/office', 20)]:
+            with self.subTest(path=path):
+                status, _, html = self.request(path, user_id=uid)
+                self.assertEqual(status, 200)
+                self.assertIn('id="office-scene"', html)
+                self.assertIn('service-office-scene.js', html)
+                self.assertNotIn('office-3d-core.js', html)
+                self.assertNotIn('service-office-3d.js', html)
+                self.assertNotIn('office-mode-3d', html)
+        source = (ROOT / 'static' / 'virtual-office.js').read_text()
+        self.assertNotIn('import(', source)
+        self.assertNotIn('createOffice3D', source)

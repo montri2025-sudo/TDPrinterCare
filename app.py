@@ -6814,21 +6814,24 @@ def manager_dashboard(environ, m, conn, user):
 
 @route("GET", r"/manager/approvals")
 def manager_approvals(environ, m, conn, user):
-    require_login(user, "manager")
+    require_login(user, "admin", "manager")
+    scope_sql = " AND t.center_id = ?" if user["role"] == "manager" else ""
+    scope_params = (user.get("center_id"),) if user["role"] == "manager" else ()
     pending = conn.execute(
-        """SELECT sl.*, p.part_name, p.cost_price, t.device_sn FROM Service_Logs sl
+        f"""SELECT sl.*, p.part_name, p.cost_price, t.device_sn, sc.name AS center_name FROM Service_Logs sl
            JOIN Spare_Parts p ON p.part_sku = sl.part_sku_used
            JOIN Tickets t ON t.ticket_id = sl.ticket_id
-           WHERE sl.approval_status='pending' AND t.center_id = ?
+           LEFT JOIN Service_Centers sc ON sc.center_id = t.center_id
+           WHERE sl.approval_status='pending'{scope_sql}
            ORDER BY sl.created_at""",
-        (user.get("center_id"),),
+        scope_params,
     ).fetchall()
     return render("manager_approvals.html", pending=pending, user=user)
 
 
 @route("POST", r"/manager/approvals/(\d+)/(approve|reject)")
 def manager_approve(environ, m, conn, user):
-    require_login(user, "manager")
+    require_login(user, "admin", "manager")
     log_id, action = int(m.group(1)), m.group(2)
     log = conn.execute(
         """SELECT sl.*, t.center_id AS ticket_center_id FROM Service_Logs sl

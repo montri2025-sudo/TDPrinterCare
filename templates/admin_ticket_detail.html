@@ -152,7 +152,7 @@
       <td>{{ l.part_sku_used or '-' }}{% if l.part_sku_used and l.is_claim %} <span class="badge" style="background:var(--amber-bg); color:var(--amber-fg);">🛡️ เคลม</span>{% endif %}</td>
       <td>{{ l.quantity_used }}</td>
       <td>{{ "%.0f"|format(l.labor_fee) }} บาท</td>
-      <td>{{ l.approval_status }}</td><td>{{ l.tech_notes or '-' }}</td>
+      <td>{{ {'pending':'รออนุมัติ','approved':'อนุมัติแล้ว','auto':'อนุมัติอัตโนมัติ','rejected':'ปฏิเสธ'}.get(l.approval_status, l.approval_status) }}{% if l.approval_status == 'pending' and user.role in ('admin','manager') %}<br><a href="/manager/approvals">ไปหน้าอนุมัติเบิกอะไหล่</a>{% endif %}</td><td>{{ l.tech_notes or '-' }}</td>
       <td>
         {% if l.media %}
         <div style="display:flex; gap:4px; flex-wrap:wrap;">

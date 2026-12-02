@@ -2,15 +2,17 @@
 {% block title %}อนุมัติเบิกอะไหล่{% endblock %}
 {% block content %}
 <h1>✅ รออนุมัติเบิกอะไหล่ราคาสูง</h1>
+<p class="hint">{{ "แสดงรายการรออนุมัติทุกสาขา" if user.role == "admin" else "แสดงเฉพาะรายการของสาขาคุณ" }} · อนุมัติแล้วจึงตัดสต็อกและรวมในใบแจ้งหนี้</p>
 <div class="card">
   {% if not pending %}
   <p>ไม่มีรายการรออนุมัติ</p>
   {% else %}
   <table class="sortable">
-    <tr><th>ตั๋ว</th><th>อะไหล่</th><th>จำนวน</th><th>มูลค่ารวม</th><th>หมายเหตุช่าง</th><th data-no-sort></th></tr>
+    <tr><th>ตั๋ว</th><th>ศูนย์บริการ</th><th>อะไหล่</th><th>จำนวน</th><th>มูลค่ารวม</th><th>หมายเหตุช่าง</th><th data-no-sort></th></tr>
     {% for l in pending %}
     <tr>
       <td>#{{ l.ticket_id }} ({{ l.device_sn }})</td>
+      <td>{{ l.center_name or "—" }}</td>
       <td>{{ l.part_name }}</td>
       <td>{{ l.quantity_used }}</td>
       <td>{{ "%.0f"|format(l.cost_price * l.quantity_used) }} บาท</td>

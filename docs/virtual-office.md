@@ -138,3 +138,13 @@ Python regression tests cover the unchanged authorization and ticket update flow
 A separate ignored browser fixture exercises walking and opening job details without
 seeding operational records. The earlier no-render-loop statement applies to the
 illustrated view only.
+
+
+## 3D temporarily disabled
+
+The operational staff and customer board now render only the illustrated SVG view.
+The template no longer includes the 3D planner, host or mode controls, and its adapter
+has no dynamic import of the WebGL renderer. The Three.js and 3D source assets remain
+in the repository for future reuse but are not requested by the operational page.
+Filtering, authorized ticket details/status changes, zoom and CSS motion controls remain.
+Previously open pages need a refresh after deployment to release their existing scene.
